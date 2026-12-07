@@ -1,0 +1,66 @@
+# ========== 🔐 비밀값 ==========
+.env
+*.env
+!.env.example
+secrets/
+*.key
+*.pem
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+*webhook*.txt
+*token*.txt
+
+# ========== 🚩 웹앱 ==========
+flags/
+*.flag
+*.db
+*.sqlite
+*.sqlite3
+uploads/
+
+# ========== 📊 SIEM ==========
+*.log
+logs/
+*.pcap
+*.pcapng
+esdata/
+opensearch-data/
+!samples/**
+
+# ========== 🤖 ML ==========
+data/raw/
+data/processed/
+*.pkl
+*.joblib
+*.h5
+*.pt
+*.onnx
+*.parquet
+.ipynb_checkpoints/
+
+# ========== Python ==========
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# ========== Node ==========
+node_modules/
+dist/
+build/
+
+# ========== Docker / VM ==========
+docker-compose.override.yml
+.vagrant/
+
+# ========== OS, 에디터 ==========
+*.tmp
+*.swp
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
