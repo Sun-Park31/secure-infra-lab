@@ -10,7 +10,7 @@
 
 | 주차 | 단계 | 상태 | 폴더 |
 |---|---|---|---|
-| 1주 | 준비 - 격리된 실습 랩, GitHub | 🔄 진행 중 | [`Vagrantfile`](./Vagrantfile) · [`provision/`](./provision) |
+| 1주 | 준비 - 격리된 실습 랩, GitHub | ✅ 완료 | [`Vagrantfile`](./Vagrantfile) · [`provision/`](./provision) |
 | 2-4주 | 공격 대상 웹앱 | ⏳ 예정 | `webapp/` |
 | 5-8주 | 직접 만드는 SIEM | ⏳ 예정 | `siem/` |
 | 9-10주 | ML 이상 탐지 | ⏳ 예정 | `ml/` |
@@ -57,6 +57,9 @@ cd secure-infra-lab
 vagrant up
 ```
 
+> IP 대역을 바꾸고 싶다면 `settings.example.yml`을 `settings.yml`로 복사해 값을 수정하세요.
+> `settings.yml`이 없으면 예시 파일의 값으로 랩이 만들어집니다. (`settings.yml`은 저장소에 올라가지 않습니다)
+
 ### 접속
 ```bash
 vagrant ssh kali      # 공격용 VM
@@ -75,11 +78,19 @@ vagrant up
 
 | 확인 항목 | 기대 결과 | 결과 |
 |---|---|---|
-| Kali → 공격 대상 통신 | ✅ 가능 | - |
-| 공격 대상 → Kali 통신 | ✅ 가능 | - |
-| 공격 대상 → 외부 인터넷 | ❌ 차단 | - |
-| `vagrant ssh` 접속 | ✅ 가능 | - |
-| `destroy` → `up` 재구축 후 위 결과 동일 | ✅ 동일 | - |
+| Kali → 공격 대상 통신 | ✅ 가능 | ✅ 통과 |
+| 공격 대상 → Kali 통신 | ✅ 가능 | ✅ 통과 |
+| 공격 대상 → 외부 인터넷 | ❌ 차단 | ✅ 통과 (100% packet loss) |
+| `vagrant ssh` 접속 | ✅ 가능 | ✅ 통과 |
+| `destroy` → `up` 재구축 후 위 결과 동일 | ✅ 동일 | ✅ 통과 |
+
+```bash
+# 검증 명령 (호스트에서 실행)
+vagrant ssh target -c "ip -br a"
+vagrant ssh target -c "ping -c 3 8.8.8.8"        # 실패해야 정상
+vagrant ssh kali   -c "ping -c 3 <TARGET_IP>"
+vagrant ssh target -c "ping -c 3 <KALI_IP>"
+```
 
 ---
 
@@ -92,9 +103,28 @@ vagrant up
 | 공격용 VM | Kali Linux | 공격 도구가 기본 포함되어 있음 |
 | 공격 대상 | Ubuntu 24.04 | 과제 조건 |
 | 로그 수집 서버 | 별도 VM으로 분리 (5주차) | 공격자가 침투 후 로그를 지워도 증거가 남도록 공격 대상과 분리 |
+| 격리망 | VirtualBox Host-only | VM끼리 통신하면서 호스트 브라우저로도 웹앱을 확인하기 위해 (Internal Network는 호스트 접근 불가) |
+| 외부 통신 차단 | 공격 대상 VM 내부 방화벽(ufw)으로 이그레스 차단 | 경로를 없애기보다 경로는 두고 정책으로 통제하는 운영 방식을 택함. 허용: SSH 수신, NAT DHCP 갱신, 격리망 양방향 / 그 외 송수신 차단 |
+| Kali 외부 통신 | 허용 | 공격 도구 업데이트를 위해 인터넷 유지. 공격 대상만 엄격히 차단 |
+| IP 관리 | `settings.yml`로 분리 (깃 제외) | 내부 IP를 공개 저장소에 올리지 않으면서, 값은 한 곳에서 관리 |
+| Kali 네트워크 설정 | provision에서 `nmcli`로 고정 IP 지정 | Kali는 NetworkManager가 네트워크를 관리해 `private_network`만으로는 IP가 붙지 않음 ([로그](./logs/2026-12-14-kali-eth1-no-ip.md)) |
+| 호스트 폴더 공유 | 비활성화 (`synced_folder disabled`) | 공격 대상 VM이 호스트 파일에 접근하지 못하도록 |
 | 구성도 | Mermaid | 랩처럼 구성도도 코드로 관리 (Diagram as Code) |
 | 로그 파일 이름 | `YYYY-MM-DD-영어-제목.md` | ISO 8601 날짜로 시간순 정렬, 제목으로 내용 파악 |
 | 커밋 메시지 | Conventional Commits | `타입(범위): 요약` 형식으로 변경 이력 추적 |
+
+### ⚠️ 알고 있는 한계
+- 외부 통신 차단은 **VM 내부 방화벽**이므로, 공격자가 공격 대상의 root 권한을 얻으면 해제할 수 있다.
+- 실무에서는 서버 밖의 통제(네트워크 방화벽, 보안 그룹 등)를 함께 두는 **심층 방어**가 필요하다. 추후 호스트 측 통제 추가를 검토한다.
+
+---
+
+## 📝 문제 해결 로그
+
+| 날짜 | 제목 |
+|---|---|
+| 2026-12-13 | [.gitignore가 문제 해결 로그 폴더(logs/)를 통째로 막고 있었음](./logs/2026-12-13-gitignore-blocks-logs-folder.md) |
+| 2026-12-14 | [Kali VM의 격리망 카드(eth1)에 IP가 붙지 않음](./logs/2026-12-14-kali-eth1-no-ip.md) |
 
 ---
 
@@ -112,7 +142,9 @@ vagrant up
 
 ```
 secure-infra-lab/
-├── Vagrantfile       # 랩 정의
+├── Vagrantfile            # 랩 정의
+├── settings.example.yml   # IP 설정 예시 (실제 값은 settings.yml, 깃 제외)
+├── PLAN.md                # 프로젝트 계획서
 ├── provision/        # VM별 초기 설정 스크립트
 ├── logs/             # 문제 해결 로그
 ├── webapp/           # (2주차) 공격 대상 웹앱

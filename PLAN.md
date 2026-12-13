@@ -40,12 +40,12 @@
 - [x] GitHub 코드 저장소(`secure-infra-lab`) 생성
 - [x] 포트폴리오 저장소(`Sun-Park31.github.io`) 생성 및 GitHub Pages 공개
 - [x] 저장소 기본 설정 (`.gitignore`, `.gitattributes`, 폴더 구조, README)
-- [ ] VirtualBox + Vagrant 설치
-- [ ] 격리 방식 결정 (격리망 종류, 관리용 NAT 차단 방법)
-- [ ] Vagrantfile 및 provision 스크립트 작성
-- [ ] 격리 검증 및 재구축 테스트
-- [ ] 랩 구성도 작성 (README, Mermaid)
-- [ ] 문제 해결 로그 2건 작성
+- [x] VirtualBox + Vagrant 설치
+- [x] 격리 방식 결정 (격리망 종류, 관리용 NAT 차단 방법)
+- [x] Vagrantfile 및 provision 스크립트 작성
+- [x] 격리 검증 및 재구축 테스트
+- [x] 랩 구성도 작성 (README, Mermaid)
+- [x] 문제 해결 로그 2건 작성
 
 ---
 

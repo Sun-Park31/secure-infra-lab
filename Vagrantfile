@@ -42,7 +42,9 @@ Vagrant.configure("2") do |config|
       vb.gui    = true                                    # Kali 데스크톱 창 띄우기
     end
 
-    k.vm.provision "shell", path: "provision/kali.sh"
+    k.vm.provision "shell",
+      path: "provision/kali.sh",
+      env:  { "KALI_IP" => S["kali_ip"], "LAB_PREFIX" => S["lab_subnet"].split("/").last }
   end
 
   # ---------- 로그 수집 서버 (5주차 추가 예정) ----------
