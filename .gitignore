@@ -12,6 +12,7 @@ id_rsa*
 id_ed25519*
 *webhook*.txt
 *token*.txt
+settings.yml
 
 # ========== 🚩 웹앱 ==========
 flags/

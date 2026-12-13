@@ -1,0 +1,57 @@
+# -*- mode: ruby -*-
+# Blue Team Quest - 격리된 실습 랩
+# 실행: vagrant up / 재구축: vagrant destroy -f && vagrant up
+
+require "yaml"
+
+# 실제 IP는 settings.yml(깃에 안 올라감)에, 없으면 예시 파일 사용
+settings_file = File.exist?(File.join(__dir__, "settings.yml")) ? "settings.yml" : "settings.example.yml"
+S = YAML.load_file(File.join(__dir__, settings_file))
+
+Vagrant.configure("2") do |config|
+  # 호스트 폴더를 VM에 공유하지 않음 (공격 대상이 호스트 파일을 보지 못하게)
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+
+  # ---------- 공격 대상 서버 ----------
+  config.vm.define "target" do |t|
+    t.vm.box      = "bento/ubuntu-24.04"
+    t.vm.hostname = "target"
+    t.vm.network "private_network", ip: S["target_ip"]   # Host-only 격리망
+
+    t.vm.provider "virtualbox" do |vb|
+      vb.name   = "btq-target"
+      vb.memory = 2048
+      vb.cpus   = 2
+    end
+
+    t.vm.provision "shell",
+      path: "provision/target.sh",
+      env:  { "LAB_SUBNET" => S["lab_subnet"] }
+  end
+
+  # ---------- 공격용 VM ----------
+  config.vm.define "kali" do |k|
+    k.vm.box      = "kalilinux/rolling"
+    k.vm.hostname = "kali"
+    k.vm.network "private_network", ip: S["kali_ip"]     # Host-only 격리망
+
+    k.vm.provider "virtualbox" do |vb|
+      vb.name   = "btq-kali"
+      vb.memory = 4096
+      vb.cpus   = 2
+      vb.gui    = true                                    # Kali 데스크톱 창 띄우기
+    end
+
+    k.vm.provision "shell", path: "provision/kali.sh"
+  end
+
+  # ---------- 로그 수집 서버 (5주차 추가 예정) ----------
+  # config.vm.define "siem" do |s|
+  #   s.vm.box = "bento/ubuntu-24.04"
+  #   s.vm.network "private_network", ip: S["siem_ip"]
+  #   s.vm.provider "virtualbox" do |vb|
+  #     vb.memory = 4096
+  #     vb.cpus   = 2
+  #   end
+  # end
+end

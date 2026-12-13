@@ -1,0 +1,7 @@
+# 이 파일을 복사해 settings.yml을 만들고 실제 값을 채우세요.
+# settings.yml은 .gitignore로 저장소에 올라가지 않습니다.
+# VirtualBox 7 기본 허용 Host-only 범위: 192.168.56.0 - 192.168.63.255
+lab_subnet: "192.168.56.0/24"
+target_ip:  "192.168.56.10"
+kali_ip:    "192.168.56.20"
+siem_ip:    "192.168.56.30"   # 5주차
