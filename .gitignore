@@ -1,6 +1,7 @@
 # ========== 🔐 비밀값 ==========
 .env
 *.env
+.env.*
 !.env.example
 secrets/
 *.key
@@ -22,7 +23,6 @@ uploads/
 
 # ========== 📊 SIEM ==========
 *.log
-logs/
 *.pcap
 *.pcapng
 esdata/
@@ -55,6 +55,10 @@ build/
 # ========== Docker / VM ==========
 docker-compose.override.yml
 .vagrant/
+*.box
+*.ova
+*.vmdk
+*.vdi
 
 # ========== OS, 에디터 ==========
 *.tmp
