@@ -5,3 +5,11 @@ lab_subnet: "192.168.56.0/24"
 target_ip:  "192.168.56.10"
 kali_ip:    "192.168.56.20"
 siem_ip:    "192.168.56.30"   # 5주차
+
+# --- 2주차 추가: 웹앱 DB ---
+db_name:     "btq_app"
+db_user:     "btq_user"
+db_password: "change_me_in_settings_yml"   # settings.yml에서 실제 값으로
+
+# VULN_MODE 기본값 (on=취약 모드, off=안전 모드). 이 랩은 기본 취약 모드.
+vuln_mode:   "on"
