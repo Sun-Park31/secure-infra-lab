@@ -15,8 +15,6 @@ id_ed25519*
 settings.yml
 
 # ========== 🚩 웹앱 ==========
-flags/
-*.flag
 *.db
 *.sqlite
 *.sqlite3
