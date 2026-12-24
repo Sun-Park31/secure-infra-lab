@@ -13,5 +13,5 @@ if (empty($_SESSION['user'])) { header('Location: login.php'); exit; }
     <p>공격 성공! 플래그를 획득했습니다:</p>
     <p class="flag"><?= htmlspecialchars($_SESSION['flag']) ?></p>
   <?php endif; ?>
-  <p><a href="logout.php">로그아웃</a></p>
+  <p><a href="board.php">게시판으로</a> · <a href="logout.php">로그아웃</a></p>
 </body></html>

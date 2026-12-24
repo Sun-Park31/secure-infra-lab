@@ -27,3 +27,13 @@ try {
 
 require_once __DIR__ . '/../lib/logger.php';
 require_once __DIR__ . '/../lib/auth.php';
+
+// 로그인한 사용자에게 '세션 비밀' 쿠키 발급 (저장형 XSS 쿠키 탈취 실습용)
+// 취약 모드: HttpOnly 없음 -> JS(document.cookie)로 읽힘
+// 안전 모드: HttpOnly  -> JS로 못 읽음
+if (!empty($_SESSION['user'])) {
+    setcookie('btq_secret', $GLOBALS['FLAGS']['stored_xss'], [
+        'path'     => '/',
+        'httponly' => !VULN_MODE,
+    ]);
+}
