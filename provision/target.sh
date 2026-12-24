@@ -26,16 +26,10 @@ if ! command -v apache2 >/dev/null 2>&1; then
     ufw delete allow out 443/tcp 2>/dev/null || true
   }
   trap cleanup_apt_rules EXIT
-
-  ufw allow out 53/udp
-  ufw allow out 53/tcp
-  ufw allow out 80/tcp
-  ufw allow out 443/tcp
-
+  ufw allow out 53/udp; ufw allow out 53/tcp; ufw allow out 80/tcp; ufw allow out 443/tcp
   export DEBIAN_FRONTEND=noninteractive
   apt-get update -y
   apt-get install -y apache2 mariadb-server php libapache2-mod-php php-mysql
-
   cleanup_apt_rules
   trap - EXIT
 else
@@ -75,21 +69,57 @@ chmod 640 /etc/btq/config.php
 echo "[target] 5. VULN_MODE=${VULN_MODE} 설정"
 cat > /etc/apache2/conf-available/btq-env.conf <<CONF
 SetEnv VULN_MODE ${VULN_MODE}
+AddDefaultCharset UTF-8
 CONF
 a2enconf btq-env >/dev/null
 
-# ---------- 6. 앱 로그 디렉터리 (www-data가 JSON 로그 기록) ----------
+# ---------- 6. 앱 로그 디렉터리 ----------
 echo "[target] 6. 앱 로그 디렉터리 (/var/log/btq)"
 install -d -m 750 -o www-data -g www-data /var/log/btq
 
-# ---------- 7. 웹앱 배포 (/tmp/webapp -> /var/www/html) ----------
+# ---------- 7. 웹앱 배포 ----------
 echo "[target] 7. 웹앱 배포"
 if [ -d /tmp/webapp ] && [ -n "$(ls -A /tmp/webapp 2>/dev/null)" ]; then
   rm -rf /var/www/html/*
   cp -r /tmp/webapp/. /var/www/html/
-  rm -rf /var/www/html/sql        # 스키마는 웹으로 서비스하지 않음
+  rm -rf /var/www/html/sql
   chown -R www-data:www-data /var/www/html
 fi
+
+# ---------- 8. uploads: 업로드 취약점 + 디렉터리 노출 ----------
+echo "[target] 8. uploads 디렉터리 및 노출 설정 (VULN_MODE=${VULN_MODE})"
+install -d -o www-data -g www-data /var/www/html/uploads
+
+# 디렉터리 노출 시 발견되는 민감 파일 (플래그)
+cat > /var/www/html/uploads/secret_memo.txt <<MEMO
+내부 메모 — 외부에 노출되면 안 되는 파일입니다.
+FLAG{dir_listing_exposed}
+MEMO
+chown www-data:www-data /var/www/html/uploads/secret_memo.txt
+
+# 파일 업로드(웹셸) 성공 시 읽히는 플래그: 웹 루트 밖, www-data 읽기 전용
+install -d -o root -g www-data -m 750 /opt/btq
+echo 'FLAG{webshell_upload}' > /opt/btq/flag_upload.txt
+chown root:www-data /opt/btq/flag_upload.txt
+chmod 640 /opt/btq/flag_upload.txt
+
+# VULN_MODE에 따라 디렉터리 목록(Indexes)·PHP 실행 토글
+if [ "${VULN_MODE}" = "on" ]; then
+  INDEXOPT="+Indexes"      # 취약: 목록 노출
+  PHPLINE=""               # 취약: uploads 내 PHP 실행 허용(웹셸)
+else
+  INDEXOPT="-Indexes"      # 안전: 목록 숨김
+  PHPLINE="php_admin_flag engine off"   # 안전: uploads 내 PHP 실행 차단
+fi
+cat > /etc/apache2/conf-available/btq-uploads.conf <<CONF
+<Directory /var/www/html/uploads>
+    Options ${INDEXOPT}
+    AllowOverride None
+    Require all granted
+    ${PHPLINE}
+</Directory>
+CONF
+a2enconf btq-uploads >/dev/null
 
 systemctl restart apache2
 echo "[target] 완료 — http://${LAB_SUBNET%.*}.10/"
