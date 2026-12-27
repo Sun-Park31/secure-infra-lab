@@ -116,6 +116,16 @@ vagrant ssh target -c "ping -c 3 <KALI_IP>"
 | DB | MariaDB | 실무에서 널리 쓰이고 수업에서 다룬 DB. SQL 인젝션으로 DB 구조(information_schema)까지 조회하는 실습이 가능 |
 | 웹 서버 | Apache | 1차 팀 프로젝트에서 Nginx를 다뤄봤으므로 이번엔 Apache를 경험. PHP를 모듈로 바로 연결할 수 있고, 디렉터리 노출 취약점을 설정 한 줄로 재현 가능 |
 | 코드 배포 | Vagrant file provisioner | 읽기 전용 공유 폴더는 공격 대상이 호스트 파일에 접근하는 경로가 되고, 수동 업로드는 재구축 자동화 목적에 맞지 않음. 코드 수정 시마다 provision이 필요한 불편을 감수하고 격리와 재현성을 우선함 |
+| 취약/안전 전환 | VULN_MODE 환경변수, 기본 취약 | 코드·설정 분리. 같은 공격을 두 모드에서 비교 |
+| DB 비밀번호 | settings.yml로 관리(깃 제외) | provision·웹앱이 공유하되 공개 저장소에 노출 안 함 |
+| 앱 로그 | JSON 구조화 로깅 | 5주차 SIEM이 파싱하기 쉽게 |
+| 플래그 | 코드/DB에 포함 | 학습용 랩이라 "공격 성공 증거" 역할 |
+| Kali 한글 폰트 | kali.sh provision에 포함 | 공격 대상이 한글 웹앱. 수동 설치는 재구축 때 사라짐 |
+| 응답 charset | AddDefaultCharset UTF-8 | 인코딩 추측에 의한 XSS 벡터 방지 |
+
+## 공격 대상 웹앱 (2-4주차)
+- 의도한 취약점 5개 + 취약/안전 모드 전환. 상세: [docs/VULNERABILITIES.md](./docs/VULNERABILITIES.md)
+- 자동 공격 스크립트: `attacks/attack.sh http://<target-ip>` (Kali에서 실행)
 
 ### ⚠️ 알고 있는 한계
 - 외부 통신 차단은 **VM 내부 방화벽**이므로, 공격자가 공격 대상의 root 권한을 얻으면 해제할 수 있다.
@@ -129,6 +139,9 @@ vagrant ssh target -c "ping -c 3 <KALI_IP>"
 |---|---|
 | 2026-12-13 | [.gitignore가 문제 해결 로그 폴더(logs/)를 통째로 막고 있었음](./logs/2026-12-13-gitignore-blocks-logs-folder.md) |
 | 2026-12-14 | [Kali VM의 격리망 카드(eth1)에 IP가 붙지 않음](./logs/2026-12-14-kali-eth1-no-ip.md) |
+| 2026-12-24 | [CREATE TABLE IF NOT EXISTS가 스키마 변경을 반영하지 못함](./logs/2026-12-24-schema-if-not-exists-no-migration.md) |
+| 2026-12-27 | [자동 공격 스크립트의 무차별 대입이 이후 공격 단계를 막음](./logs/2026-12-27-attack-script-lockout-blocks-later-steps.md) |
+| 2026-12-28 | [서버 버전 숨김 설정이 Apache 기본 security.conf에 덮어써짐](./logs/2026-12-28-servertokens-overridden-by-security-conf.md) |
 
 ---
 
