@@ -51,6 +51,9 @@ Vagrant.configure("2") do |config|
       vb.gui    = true
     end
 
+    # 자동 공격 스크립트를 Kali로 복사
+    k.vm.provision "file", source: "attacks", destination: "/home/vagrant/attacks"
+
     k.vm.provision "shell",
       path: "provision/kali.sh",
       env:  { "KALI_IP" => S["kali_ip"], "LAB_PREFIX" => S["lab_subnet"].split("/").last }

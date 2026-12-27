@@ -73,6 +73,11 @@ AddDefaultCharset UTF-8
 CONF
 a2enconf btq-env >/dev/null
 
+# 서버 버전 노출 숨김: 데비안 기본 security.conf가 ServerTokens를 설정하므로 거기서 변경
+# (conf 파일은 알파벳 순으로 읽혀 나중 값이 이기므로, 원래 위치에서 바꿔야 적용됨)
+sed -i -E 's/^[[:space:]]*ServerTokens[[:space:]].*/ServerTokens Prod/'      /etc/apache2/conf-available/security.conf
+sed -i -E 's/^[[:space:]]*ServerSignature[[:space:]].*/ServerSignature Off/' /etc/apache2/conf-available/security.conf
+
 # ---------- 6. 앱 로그 디렉터리 ----------
 echo "[target] 6. 앱 로그 디렉터리 (/var/log/btq)"
 install -d -m 750 -o www-data -g www-data /var/log/btq
