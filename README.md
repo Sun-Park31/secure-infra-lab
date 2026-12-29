@@ -11,7 +11,7 @@
 | 주차 | 단계 | 상태 | 폴더 |
 |---|---|---|---|
 | 1주 | 준비 - 격리된 실습 랩, GitHub | ✅ 완료 | [`Vagrantfile`](./Vagrantfile) · [`provision/`](./provision) |
-| 2-4주 | 공격 대상 웹앱 | ⏳ 예정 | `webapp/` |
+| 2-4주 | 공격 대상 웹앱 | ✅ 완료 | [`webapp/`](./webapp) · [`attacks/`](./attacks) |
 | 5-8주 | 직접 만드는 SIEM | ⏳ 예정 | `siem/` |
 | 9-10주 | ML 이상 탐지 | ⏳ 예정 | `ml/` |
 | 11-12주 | 직접 만드는 SOAR | ⏳ 예정 | `soar/` |
@@ -123,7 +123,7 @@ vagrant ssh target -c "ping -c 3 <KALI_IP>"
 | Kali 한글 폰트 | kali.sh provision에 포함 | 공격 대상이 한글 웹앱. 수동 설치는 재구축 때 사라짐 |
 | 응답 charset | AddDefaultCharset UTF-8 | 인코딩 추측에 의한 XSS 벡터 방지 |
 
-## 공격 대상 웹앱 (2-4주차)
+## 🎯 공격 대상 웹앱 (2-4주차)
 - 의도한 취약점 5개 + 취약/안전 모드 전환. 상세: [docs/VULNERABILITIES.md](./docs/VULNERABILITIES.md)
 - 자동 공격 스크립트: `attacks/attack.sh http://<target-ip>` (Kali에서 실행)
 
@@ -162,12 +162,14 @@ secure-infra-lab/
 ├── Vagrantfile            # 랩 정의
 ├── settings.example.yml   # IP 설정 예시 (실제 값은 settings.yml, 깃 제외)
 ├── PLAN.md                # 프로젝트 계획서
-├── provision/        # VM별 초기 설정 스크립트
-├── logs/             # 문제 해결 로그
-├── webapp/           # (2주차) 공격 대상 웹앱
-├── siem/             # (5주차) 직접 만드는 SIEM
-├── ml/               # (9주차) ML 이상 탐지
-└── soar/             # (11주차) 직접 만드는 SOAR
+├── provision/             # VM별 초기 설정 스크립트
+├── webapp/                # (2주차) 공격 대상 웹앱
+├── attacks/               # (3주차) 자동 공격 스크립트
+├── docs/                  # 설계·취약점 문서
+├── logs/                  # 문제 해결 로그
+├── siem/                  # (5주차) 직접 만드는 SIEM
+├── ml/                    # (9주차) ML 이상 탐지
+└── soar/                  # (11주차) 직접 만드는 SOAR
 ```
 
 ---
